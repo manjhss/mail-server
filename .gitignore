@@ -1,0 +1,5 @@
+.env
+.commandcode/
+.venv/
+__pycache__/
+*.pyc
