@@ -1,19 +1,22 @@
+import os
 import smtplib
+from email.message import EmailMessage
 
-HOST = "127.0.0.1"
-PORT = 1025
+HOST = os.getenv("SMTP_HOST", "127.0.0.1")
+PORT = int(os.getenv("SMTP_PORT", "1025"))
 MAIL_FROM = "sender@example.com"
 RCPT_TO = ["rcpt@example.com"]
-MESSAGE = """\
-Subject: Test Email
 
-Hello from the test client.
-"""
+message = EmailMessage()
+message["From"] = MAIL_FROM
+message["To"] = ", ".join(RCPT_TO)
+message["Subject"] = "Test Email"
+message.set_content("Hello from the test client.")
 
 
 def main() -> None:
-    with smtplib.SMTP(HOST, PORT) as smtp:
-        smtp.sendmail(MAIL_FROM, RCPT_TO, MESSAGE)
+    with smtplib.SMTP(HOST, PORT) as client:
+        client.send_message(message)
     print(f"Sent test email from {MAIL_FROM} to {', '.join(RCPT_TO)}")
 
 
