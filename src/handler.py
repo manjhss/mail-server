@@ -1,4 +1,10 @@
+import logging
+
 from aiosmtpd.smtp import SMTP, Envelope, Session
+
+from src.database import get_connection
+
+logger = logging.getLogger(__name__)
 
 
 class Handler:
@@ -26,11 +32,27 @@ class Handler:
         envelope.rcpt_tos.append(address)
         return "250 OK"
 
-    async def handle_DATA(
-        self, server: SMTP, session: Session, envelope: Envelope
-    ) -> str:
-        print("DATA received")
-        print("Email content:")
-        print(envelope.content.decode("utf-8", errors="replace"))
+    async def handle_DATA(self, server, session, envelope):
+        try:
+            with get_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        INSERT INTO emails (
+                            sender,
+                            recipients,
+                            raw_content
+                        )
+                        VALUES (%s, %s, %s)
+                        """,
+                        (
+                            envelope.mail_from,
+                            envelope.rcpt_tos,
+                            envelope.content,
+                        ),
+                    )
 
-        return "250 Email accepted"
+            return "250 Email accepted"
+        except Exception:
+            logger.exception("Failed to store incoming email")
+            return "451 Temporary server failure"

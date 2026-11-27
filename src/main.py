@@ -3,9 +3,9 @@ import os
 from aiosmtpd.controller import Controller
 from dotenv import load_dotenv
 
-from src.handler import Handler
-
 load_dotenv()
+
+from src.handler import Handler
 
 HOST = os.getenv("SMTP_HOST", "127.0.0.1")
 PORT = int(os.getenv("SMTP_PORT", "1025"))

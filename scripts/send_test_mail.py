@@ -2,6 +2,10 @@ import os
 import smtplib
 from email.message import EmailMessage
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 HOST = os.getenv("SMTP_HOST", "127.0.0.1")
 PORT = int(os.getenv("SMTP_PORT", "1025"))
 MAIL_FROM = "sender@example.com"
