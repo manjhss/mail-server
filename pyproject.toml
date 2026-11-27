@@ -4,7 +4,10 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "aiosmtpd>=1.4.6",
+    "loguru>=0.8.0",
     "psycopg[binary]>=3.3.9",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
     "python-dotenv>=1.2.4",
 ]
 

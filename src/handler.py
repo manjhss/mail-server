@@ -1,10 +1,7 @@
-import logging
-
 from aiosmtpd.smtp import SMTP, Envelope, Session
 
-from src.database import get_connection
-
-logger = logging.getLogger(__name__)
+from src.config.database import get_connection
+from src.config.logger import logger
 
 
 class Handler:
@@ -16,7 +13,7 @@ class Handler:
         address: str,
         mail_options: list[str],
     ) -> str:
-        print("MAIL FROM:", address)
+        logger.info("MAIL FROM: {}", address)
         envelope.mail_from = address
         return "250 OK"
 
@@ -28,7 +25,7 @@ class Handler:
         address: str,
         rcpt_options: list[str],
     ) -> str:
-        print("RCPT TO:", address)
+        logger.info("RCPT TO: {}", address)
         envelope.rcpt_tos.append(address)
         return "250 OK"
 
@@ -52,6 +49,11 @@ class Handler:
                         ),
                     )
 
+            logger.info(
+                "Email stored: from={} to={}",
+                envelope.mail_from,
+                envelope.rcpt_tos,
+            )
             return "250 Email accepted"
         except Exception:
             logger.exception("Failed to store incoming email")
