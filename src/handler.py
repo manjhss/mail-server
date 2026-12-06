@@ -3,9 +3,10 @@ import json
 
 from aiosmtpd.smtp import SMTP, Envelope, Session
 
-from src.config.database import get_connection
+from src.config.database import get_connection, mailbox_exists
 from src.config.logger import logger
 from src.utils.email_parser import parse_email
+from src.utils.validators import parse_recipient
 
 
 class Handler:
@@ -34,10 +35,23 @@ class Handler:
     ) -> str:
         logger.info("RCPT TO: {}", address)
 
-        recipient_domain = address.rsplit("@", 1)[-1].lower()
-        if recipient_domain not in self.hosted_domains:
+        # Check 1: is the address syntactically valid?
+        parsed = parse_recipient(address)
+        if parsed is None:
+            logger.warning("Rejected malformed recipient address: {}", address)
+            return "550 5.1.3 Bad recipient address syntax"
+
+        local_part, domain = parsed
+
+        # Check 2: does this server host the recipient's domain?
+        if domain not in self.hosted_domains:
             logger.warning("Rejected recipient for unhosted domain: {}", address)
             return "550 5.7.1 This server does not accept mail for this domain"
+
+        # Check 3: does the mailbox actually exist here?
+        if not mailbox_exists(f"{local_part}@{domain}"):
+            logger.warning("Rejected unknown mailbox: {}", address)
+            return "550 5.1.1 No such user here"
 
         envelope.rcpt_tos.append(address)
         return "250 OK"

@@ -4,7 +4,8 @@ from email.message import EmailMessage
 from src.config.settings import settings
 
 MAIL_FROM = "sender@example.com"
-RCPT_TO = [f"rcpt@{domain}" for domain in sorted(settings.hosted_domains)]
+# Must be an existing mailbox in the "mailboxes" table on a hosted domain.
+RCPT_TO = ["alice@manjhss.com"]
 
 message = EmailMessage()
 message["From"] = MAIL_FROM
