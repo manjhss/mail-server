@@ -1,3 +1,8 @@
+"""Run a .sql file against the configured database.
+
+Usage: uv run python scripts/run_sql.py <path-to-sql-file>
+"""
+
 import sys
 from pathlib import Path
 

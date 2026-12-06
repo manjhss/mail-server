@@ -6,6 +6,8 @@ from src.handler import Handler
 
 
 def main() -> None:
+    """Start the SMTP server; runs until Enter is pressed."""
+    # No hosted domains means we can't decide which recipients to accept.
     if not settings.hosted_domains:
         raise ValueError("Configure at least one SMTP domain")
 

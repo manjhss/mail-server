@@ -2,6 +2,7 @@ import sys
 
 from loguru import logger
 
+# Replace loguru's default handler with our formatted stderr handler.
 logger.remove()
 logger.add(
     sys.stderr,

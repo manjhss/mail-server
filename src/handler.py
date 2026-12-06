@@ -10,6 +10,8 @@ from src.utils.validators import parse_recipient
 
 
 class Handler:
+    """Handles SMTP commands; aiosmtpd calls a handle_* method per command."""
+
     def __init__(self, hosted_domains: set[str]):
         self.hosted_domains = {domain.strip().lower() for domain in hosted_domains}
 
@@ -21,6 +23,7 @@ class Handler:
         address: str,
         mail_options: list[str],
     ) -> str:
+        """Handle MAIL FROM (sender address)."""
         logger.info("MAIL FROM: {}", address)
         envelope.mail_from = address
         return "250 OK"
@@ -33,9 +36,9 @@ class Handler:
         address: str,
         rcpt_options: list[str],
     ) -> str:
+        """Handle RCPT TO (recipient address): validate and accept or reject."""
         logger.info("RCPT TO: {}", address)
 
-        # Check 1: is the address syntactically valid?
         parsed = parse_recipient(address)
         if parsed is None:
             logger.warning("Rejected malformed recipient address: {}", address)
@@ -43,12 +46,10 @@ class Handler:
 
         local_part, domain = parsed
 
-        # Check 2: does this server host the recipient's domain?
         if domain not in self.hosted_domains:
             logger.warning("Rejected recipient for unhosted domain: {}", address)
             return "550 5.7.1 This server does not accept mail for this domain"
 
-        # Check 3: does the mailbox actually exist here?
         if not mailbox_exists(f"{local_part}@{domain}"):
             logger.warning("Rejected unknown mailbox: {}", address)
             return "550 5.1.1 No such user here"
@@ -56,7 +57,10 @@ class Handler:
         envelope.rcpt_tos.append(address)
         return "250 OK"
 
-    async def handle_DATA(self, server: SMTP, session: Session, envelope: Envelope):
+    async def handle_DATA(
+        self, server: SMTP, session: Session, envelope: Envelope
+    ) -> str:
+        """Handle DATA: parse the message and store it in the emails table."""
         try:
             parsed = parse_email(envelope.content)
 
@@ -102,6 +106,7 @@ class Handler:
 
 
 def _serialize_attachments(attachments: list[dict]) -> list[dict]:
+    """Base64-encode attachment bytes so they can be stored as JSON."""
     return [
         {
             "filename": attachment["filename"],

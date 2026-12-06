@@ -1,10 +1,15 @@
+"""Send a test email to the running SMTP server.
+
+Run: uv run python scripts/send_test_mail.py
+"""
+
 import smtplib
 from email.message import EmailMessage
 
 from src.config.settings import settings
 
 MAIL_FROM = "sender@example.com"
-# Must be an existing mailbox in the "mailboxes" table on a hosted domain.
+# Must be an existing mailbox on a hosted domain, or the server rejects it.
 RCPT_TO = ["alice@manjhss.com"]
 
 message = EmailMessage()

@@ -7,11 +7,14 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
+    """App settings loaded from environment variables and .env."""
+
     host: str = Field(default="127.0.0.1", alias="SMTP_HOST")
     port: int = Field(default=1025, alias="SMTP_PORT")
 
     database_url: SecretStr = Field(alias="DATABASE_URL")
 
+    # Comma-separated list of hosted domains, e.g. "a.com,b.com".
     smtp_domains: str = Field(default="", alias="SMTP_DOMAINS")
 
     model_config = SettingsConfigDict(
@@ -23,6 +26,7 @@ class Settings(BaseSettings):
 
     @property
     def hosted_domains(self) -> set[str]:
+        """The hosted domains as a clean set."""
         return {
             domain.strip().lower()
             for domain in self.smtp_domains.split(",")
