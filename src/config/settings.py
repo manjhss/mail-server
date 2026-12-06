@@ -12,12 +12,22 @@ class Settings(BaseSettings):
 
     database_url: SecretStr = Field(alias="DATABASE_URL")
 
+    smtp_domains: str = Field(default="", alias="SMTP_DOMAINS")
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
         populate_by_name=True,
     )
+
+    @property
+    def hosted_domains(self) -> set[str]:
+        return {
+            domain.strip().lower()
+            for domain in self.smtp_domains.split(",")
+            if domain.strip()
+        }
 
 
 settings = Settings()

@@ -1,15 +1,10 @@
-import os
 import smtplib
 from email.message import EmailMessage
 
-from dotenv import load_dotenv
+from src.config.settings import settings
 
-load_dotenv()
-
-HOST = os.getenv("SMTP_HOST", "127.0.0.1")
-PORT = int(os.getenv("SMTP_PORT", "1025"))
 MAIL_FROM = "sender@example.com"
-RCPT_TO = ["rcpt@example.com"]
+RCPT_TO = [f"rcpt@{domain}" for domain in sorted(settings.hosted_domains)]
 
 message = EmailMessage()
 message["From"] = MAIL_FROM
@@ -19,7 +14,7 @@ message.set_content("Hello from the test client.")
 
 
 def main() -> None:
-    with smtplib.SMTP(HOST, PORT) as client:
+    with smtplib.SMTP(settings.host, settings.port) as client:
         client.send_message(message)
     print(f"Sent test email from {MAIL_FROM} to {', '.join(RCPT_TO)}")
 

@@ -6,7 +6,11 @@ from src.handler import Handler
 
 
 def main() -> None:
-    controller = Controller(Handler(), hostname=settings.host, port=settings.port)
+    if not settings.hosted_domains:
+        raise ValueError("Configure at least one SMTP domain")
+
+    handler = Handler(hosted_domains=settings.hosted_domains)
+    controller = Controller(handler, hostname=settings.host, port=settings.port)
     controller.start()
     logger.info("SMTP server listening on {}:{}", settings.host, settings.port)
     try:
